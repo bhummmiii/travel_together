@@ -1,0 +1,55 @@
+# ============================================================
+# Incredible India TMS — .htaccess Security Rules
+# ============================================================
+
+# Prevent directory listing
+Options -Indexes
+
+# Disable server signature
+ServerSignature Off
+
+# Force HTTPS (uncomment on live server)
+# RewriteEngine On
+# RewriteCond %{HTTPS} off
+# RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+# Block access to sensitive files
+<FilesMatch "\.(sql|log|env|git|md)$">
+    Order Allow,Deny
+    Deny from all
+</FilesMatch>
+
+# Block direct access to PHP config files
+<FilesMatch "config\.php$">
+    Order Allow,Deny
+    Deny from all
+</FilesMatch>
+
+# Protect includes directory
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Block direct access to includes from browser
+    RewriteCond %{REQUEST_URI} ^/incredible-india-tms/includes/
+    RewriteRule ^ - [F,L]
+
+    # Block direct access to admin includes
+    RewriteCond %{REQUEST_URI} ^/incredible-india-tms/admin/includes/
+    RewriteRule ^ - [F,L]
+</IfModule>
+
+# Protect against XSS and clickjacking
+<IfModule mod_headers.c>
+    Header set X-XSS-Protection "1; mode=block"
+    Header set X-Frame-Options "SAMEORIGIN"
+    Header set X-Content-Type-Options "nosniff"
+    Header set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
+
+# Limit file upload size (5MB)
+php_value upload_max_filesize 5M
+php_value post_max_size 8M
+
+# Disable PHP error display in production (comment out during dev)
+# php_flag display_errors Off
+# php_flag log_errors On
